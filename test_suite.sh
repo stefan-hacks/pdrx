@@ -200,6 +200,26 @@ test_apply() {
     run_test "Apply dry-run parallel" "bash '$PDRX_SCRIPT' -n apply --parallel"
 }
 
+test_sync_git() {
+    printf "\n${YELLOW}=== Sync Git Commit Tests ===${NC}\n"
+    
+    fresh_init
+    export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+    git init -q "$CURRENT_TEST_DIR" && bash "$PDRX_SCRIPT" init -q >/dev/null 2>&1
+    # Run sync from an unrelated repository with an uncommitted file
+    local other_repo
+    other_repo=$(mktemp -d)
+    git init -q "$other_repo" && touch "$other_repo/file"
+    (cd "$other_repo" && bash "$PDRX_SCRIPT" sync) >/dev/null 2>&1 || true
+    run_test "Sync commits to PDRX_HOME" "git -C '$CURRENT_TEST_DIR' rev-parse --verify -q HEAD"
+    run_test "Sync leaves current directory's repo alone" "! git -C '$other_repo' rev-parse --verify -q HEAD"
+    # Move PDRX_HOME to a folder inside that repository
+    export PDRX_HOME="$other_repo/pdrx" && bash "$PDRX_SCRIPT" init -q >/dev/null 2>&1
+    (cd "$other_repo" && bash "$PDRX_SCRIPT" sync) >/dev/null 2>&1 || true
+    run_test "Sync doesn't commit inside a larger repo" "! git -C '$other_repo' rev-parse --verify -q HEAD"
+    rm -rf "$other_repo"
+}
+
 test_export_import() {
     printf "\n${YELLOW}=== Export/Import Tests ===${NC}\n"
     
@@ -300,6 +320,7 @@ main() {
     test_hook
     test_history
     test_apply
+    test_sync_git
     test_export_import
     test_custom_config
     test_destroy
