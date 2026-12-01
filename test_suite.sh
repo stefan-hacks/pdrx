@@ -23,6 +23,11 @@ TESTS_FAILED=0
 # Current test directory
 CURRENT_TEST_DIR=""
 
+# Scratch home directory, since pdrx also reads and writes files under $HOME
+# (for example, destroy removes ~/.local/bin/pdrx and edits ~/.bashrc)
+TEST_HOME=$(mktemp -d)
+export HOME="$TEST_HOME"
+
 # Initialize a fresh test environment
 fresh_init() {
     if [ -n "${CURRENT_TEST_DIR:-}" ] && [ -d "$CURRENT_TEST_DIR" ]; then
@@ -37,6 +42,7 @@ cleanup() {
     if [ -n "${CURRENT_TEST_DIR:-}" ] && [ -d "$CURRENT_TEST_DIR" ]; then
         rm -rf "$CURRENT_TEST_DIR"
     fi
+    rm -rf "$TEST_HOME"
 }
 
 # Run a test
