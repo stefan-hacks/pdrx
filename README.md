@@ -266,6 +266,13 @@ pdrx sync-dotfiles     # Auto-discover configs (.bashrc, .zshrc, .config/nvim, e
 pdrx sync-desktop      # Export GNOME/KDE/i3/Sway settings
 ```
 
+> 💡 **Custom location:** pdrx keeps its data in `~/.pdrx` by default.
+> To use another directory, set `PDRX_HOME` to it,
+> and export it in your shell configuration so that every pdrx command uses the same location:
+> ```bash
+> echo 'export PDRX_HOME="$HOME/.config/pdrx"' >> ~/.bashrc
+> ```
+
 ### Backup to Git
 
 ```bash

@@ -1882,15 +1882,21 @@ run_sync() {
   fi
   log_success "Synced $synced_count dotfile(s)"
 
-  # ── Step 5: Git commit if in a repo ──
-  if [ -d ".git" ] || git rev-parse --git-dir >/dev/null 2>&1; then
+  # ── Step 5: Git commit if PDRX_HOME is a git repository ──
+  local git_prefix
+  if ! git_prefix=$(git -C "$PDRX_HOME" rev-parse --show-prefix 2>/dev/null); then
+    log_debug "Not committing: $PDRX_HOME is not a git repository"
+  # A non-empty prefix means $PDRX_HOME is not the root of the repository
+  elif [ -n "$git_prefix" ]; then
+    log_warning "Not committing: $PDRX_HOME is a folder inside the git repository at $(git -C "$PDRX_HOME" rev-parse --show-toplevel), so commit its changes there yourself"
+  else
     log_header "Committing changes to git"
-    git add -A 2>/dev/null || true
-    if git diff --cached --quiet 2>/dev/null; then
+    git -C "$PDRX_HOME" add -A 2>/dev/null || true
+    if git -C "$PDRX_HOME" diff --cached --quiet 2>/dev/null; then
       log_info "No changes to commit"
     else
       local sync_msg="pdrx sync: $(date '+%Y-%m-%d %H:%M:%S')"
-      git commit -m "$sync_msg" 2>/dev/null || true
+      git -C "$PDRX_HOME" commit -m "$sync_msg" 2>/dev/null || true
       log_success "Committed: $sync_msg"
     fi
   fi
