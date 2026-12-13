@@ -1895,7 +1895,8 @@ run_sync() {
     if git -C "$PDRX_HOME" diff --cached --quiet 2>/dev/null; then
       log_info "No changes to commit"
     else
-      local sync_msg="pdrx sync: $(date '+%Y-%m-%d %H:%M:%S')"
+      local sync_msg
+      sync_msg="pdrx sync: $(date '+%Y-%m-%d %H:%M:%S')"
       git -C "$PDRX_HOME" commit -m "$sync_msg" 2>/dev/null || true
       log_success "Committed: $sync_msg"
     fi
